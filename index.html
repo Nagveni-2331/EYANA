@@ -675,7 +675,7 @@ body{
     <p class="welcome-sub">
       "i made something special to celebrate the longest subscription we forgot to cancel... hehehe"
     </p>
-    <button class="glow-btn" onclick="goToPage(2)">Lets relive it✨</button>
+    <button class="glow-btn" onclick="goToPage(2);startMusic()">Lets relive it✨</button>
   </div>
   <!-- Decorative elements -->
   <span class="welcome-deco" style="top:10%;left:8%;animation-delay:-.5s">🌸</span>
@@ -1226,52 +1226,29 @@ function launchFireworks(){
   }
 }
 
-// ===== MUSIC =====
+/// ===== MUSIC =====
 let musicOn=false;
 const musicBtn=document.getElementById('music-btn');
-// Simple synth music since external URLs may not load
 function toggleMusic(){
-  musicOn=!musicOn;
   const audio=document.getElementById('bg-music');
   if(musicOn){
-    musicBtn.textContent='🔇 Music';
-    audio.play().catch(e=>console.log('Autoplay blocked:',e));
-  }else{
-    musicBtn.textContent='🎵 Music';
     audio.pause();
     audio.currentTime=0;
+    musicBtn.textContent='🎵 Music';
+    musicOn=false;
+  }else{
+    audio.play().catch(e=>console.log(e));
+    musicBtn.textContent='🔇 Music';
+    musicOn=true;
   }
 }
-let musicCtx,musicNodes=[];
-function playMusicSynth(){
-  try{
-    musicCtx=new(window.AudioContext||window.webkitAudioContext)();
-    const notes=[261.63,293.66,329.63,349.23,392.00,440.00,493.88,523.25];
-    let t=musicCtx.currentTime;
-    const playNote=(freq,start,dur)=>{
-      const o=musicCtx.createOscillator();
-      const g=musicCtx.createGain();
-      o.connect(g);g.connect(musicCtx.destination);
-      o.type='sine';o.frequency.value=freq;
-      g.gain.setValueAtTime(0,start);
-      g.gain.linearRampToValueAtTime(.08,start+.05);
-      g.gain.linearRampToValueAtTime(0,start+dur);
-      o.start(start);o.stop(start+dur+.1);
-      musicNodes.push(o);
-    };
-    const melody=[0,2,4,7,5,4,2,0,2,4,5,7,9,7,5,4];
-    melody.forEach((n,i)=>{playNote(notes[n]*1.5,t+i*.4,.35)});
-    setInterval(()=>{
-      if(!musicOn)return;
-      let tt=musicCtx.currentTime;
-      melody.forEach((n,i)=>{playNote(notes[n]*1.5,tt+i*.4,.35)});
-    },6500);
-  }catch(e){console.log('Audio not supported')}
-}
-function stopMusicSynth(){
-  musicNodes.forEach(o=>{try{o.stop()}catch(e){}});
-  musicNodes=[];
-  if(musicCtx){try{musicCtx.close()}catch(e){}}
+
+function startMusic(){
+  const audio=document.getElementById('bg-music');
+  audio.volume=0.5;
+  audio.play().catch(e=>console.log(e));
+  musicOn=true;
+  musicBtn.textContent='🔇 Music';
 }
 
 // ===== SECRET MESSAGE =====
@@ -1434,7 +1411,9 @@ document.querySelectorAll('.sticky-note').forEach(note=>{
 });
 
 // ===== INIT =====
-window.onload=()=>{updateDots(1)};
+window.onload=()=>{
+  updateDots(1);
+};
 </script>
 </body>
 </html>
